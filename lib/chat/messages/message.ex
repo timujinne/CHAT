@@ -6,7 +6,7 @@ defmodule Chat.Messages.Message do
     field :username, :string
     field :room, :string
     field :text, :string
-    belongs_to :user, Chat.Messages.User
+    belongs_to :user, Chat.Accounts.User
 
     timestamps(type: :utc_datetime)
   end

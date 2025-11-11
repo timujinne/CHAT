@@ -23,9 +23,25 @@ import {LiveSocket} from "phoenix_live_view"
 import topbar from "../vendor/topbar"
 
 let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
+
+// Custom hooks for LiveView
+let Hooks = {}
+
+Hooks.ClearInput = {
+  mounted() {
+    this.handleEvent("clear_input", () => {
+      const input = this.el.querySelector('input[type="text"]')
+      if (input) {
+        input.value = ""
+      }
+    })
+  }
+}
+
 let liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
-  params: {_csrf_token: csrfToken}
+  params: {_csrf_token: csrfToken},
+  hooks: Hooks
 })
 
 // Show progress bar on live navigation and form submits

@@ -5,55 +5,67 @@ defmodule Chat.MessagesTest do
 
   describe "messages" do
     alias Chat.Messages.Message
+    import Chat.AccountsFixtures
 
-    import Chat.MessagesFixtures
+    @valid_attrs %{"text" => "some text", "room" => "test-room"}
+    @invalid_attrs %{"text" => nil, "room" => nil}
 
-    @invalid_attrs %{username: nil}
+    test "list_messages/1 returns all messages for a specific room" do
+      user = user_fixture()
+      {:ok, message} = Messages.create_message(@valid_attrs, user)
 
-    test "list_messages/0 returns all messages" do
-      message = message_fixture()
-      assert Messages.list_messages() == [message]
+      messages = Messages.list_messages("test-room")
+      assert length(messages) == 1
+      assert hd(messages).text == "some text"
     end
 
-    test "get_message!/1 returns the message with given id" do
-      message = message_fixture()
-      assert Messages.get_message!(message.id) == message
+    test "list_messages/1 returns empty list for room with no messages" do
+      assert Messages.list_messages("empty-room") == []
     end
 
-    test "create_message/1 with valid data creates a message" do
-      valid_attrs = %{username: "some username"}
+    test "create_message/2 with valid data creates a message" do
+      user = user_fixture()
 
-      assert {:ok, %Message{} = message} = Messages.create_message(valid_attrs)
-      assert message.username == "some username"
+      assert {:ok, %Message{} = message} = Messages.create_message(@valid_attrs, user)
+      assert message.text == "some text"
+      assert message.room == "test-room"
+      assert message.user_id == user.id
     end
 
-    test "create_message/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Messages.create_message(@invalid_attrs)
+    test "create_message/2 with invalid data returns error changeset" do
+      user = user_fixture()
+
+      assert {:error, %Ecto.Changeset{}} = Messages.create_message(@invalid_attrs, user)
     end
 
-    test "update_message/2 with valid data updates the message" do
-      message = message_fixture()
-      update_attrs = %{username: "some updated username"}
+    test "create_message/2 preloads user association" do
+      user = user_fixture()
 
-      assert {:ok, %Message{} = message} = Messages.update_message(message, update_attrs)
-      assert message.username == "some updated username"
-    end
-
-    test "update_message/2 with invalid data returns error changeset" do
-      message = message_fixture()
-      assert {:error, %Ecto.Changeset{}} = Messages.update_message(message, @invalid_attrs)
-      assert message == Messages.get_message!(message.id)
-    end
-
-    test "delete_message/1 deletes the message" do
-      message = message_fixture()
-      assert {:ok, %Message{}} = Messages.delete_message(message)
-      assert_raise Ecto.NoResultsError, fn -> Messages.get_message!(message.id) end
+      assert {:ok, %Message{} = message} = Messages.create_message(@valid_attrs, user)
+      assert message.user.username == user.username
     end
 
     test "change_message/1 returns a message changeset" do
-      message = message_fixture()
+      user = user_fixture()
+      {:ok, message} = Messages.create_message(@valid_attrs, user)
+
       assert %Ecto.Changeset{} = Messages.change_message(message)
+    end
+
+    test "change_message/2 returns a message changeset with changes" do
+      user = user_fixture()
+      {:ok, message} = Messages.create_message(@valid_attrs, user)
+
+      changeset = Messages.change_message(message, %{"text" => "updated text"})
+      assert changeset.changes.text == "updated text"
+    end
+
+    test "system_message/1 creates a system message struct" do
+      message = Messages.system_message("User joined")
+
+      assert message.text == "User joined"
+      assert message.user == "system"
+      assert message.id != nil
     end
   end
 end
