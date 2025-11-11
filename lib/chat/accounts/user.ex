@@ -48,7 +48,7 @@ def validate_username(changeset, _opts) do
   changeset
   |> unsafe_validate_unique(:username, Chat.Repo)
   |> unique_constraint(:username)
-  |> validate_format(:username, ~r/^[a-zA_A0-9_-]+$/, message: "must have only letters and digits")
+  |> validate_format(:username, ~r/^[a-zA-Z0-9_-]+$/, message: "must have only letters and digits")
   |> validate_length(:username, max: 16, min: 3)
 
 end

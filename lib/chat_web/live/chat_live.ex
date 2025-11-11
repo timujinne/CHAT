@@ -48,7 +48,7 @@ defmodule ChatWeb.ChatLive do
 
     </head>
     <body class="flex justify-center items-center min-h-screen bg-gray-100">
-    <.simple_form for={@form} phx-submit="save_message" phx-change="change_message">
+    <.simple_form for={@form} phx-submit="save_message" phx-change="change_message" phx-hook="ClearInput" id="chat-form">
         <div class="container max-w-full shadow-lg rounded-lg overflow-hidden flex">
           <!-- Chat container -->
           <div class="chat-container w-3/4 flex flex-col">
